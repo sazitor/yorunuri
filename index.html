@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>ヨルヌリ</title>
+<meta name="description" content="ギリギリで避けると、時が止まる。色を奪った3体のボスから夜を塗りかえす、横視点のスタイリッシュアクション。スマホでもPCでもブラウザですぐ遊べます。">
+<meta property="og:title" content="ヨルヌリ">
+<meta property="og:description" content="ギリギリで避けると、時が止まる。色を奪った3体のボスから夜を塗りかえす、横視点のスタイリッシュアクション。スマホでもPCでもブラウザですぐ遊べます。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sazitor.github.io/yorunuri/">
+<meta property="og:image" content="https://sazitor.github.io/yorunuri/ogp.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="横視点2.5Dのスタイリッシュアクションゲーム。ネオンの夜の街で3体のボスと連戦する。敵の攻撃をギリギリで避けると時が遅くなり、ペイントの刃で連続攻撃できる。ボスを削るほど壁のグラフィティが完成する。スマホとPC対応。">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/dela-gothic-one@5.2.5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/m-plus-1p@5.0.8/800.css">
+<style>
+:root{color-scheme:dark;--ink:#0a0d14;--paper:#fff;--acid:#e6ff2a;--hot:#ff2f7d;--cy:#1fe0ff;--stage:#ff2f7d;--disp:"Dela Gothic One","Hiragino Kaku Gothic StdN","Noto Sans JP",sans-serif;--ui:"M PLUS 1p","Hiragino Sans","Noto Sans JP",sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font:800 15px/1.5 var(--ui);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;touch-action:none;cursor:pointer}
+button:focus-visible{outline:3px solid var(--cy);outline-offset:3px}
+[hidden]{display:none!important}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.ol{-webkit-text-stroke:var(--sw,8px) var(--ink);paint-order:stroke fill}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;padding:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left))}
+#boss{max-width:620px;margin:0 auto;padding-right:104px}
+#bn{font:20px/1.1 var(--disp);--sw:5px;display:flex;gap:8px;align-items:baseline}
+#bn small{font:800 13px/1 var(--ui)}
+.bar{position:relative;height:16px;margin-top:6px;background:var(--ink);border:3px solid var(--ink);transform:skewX(-18deg);overflow:hidden}
+.bar i{position:absolute;inset:0;transform-origin:0 0}
+.bar .lag{background:#fff}
+#bh{background:var(--stage)}
+#me{display:flex;gap:10px;align-items:center;margin:10px auto 0;max-width:620px}
+#me .bar{margin:0;height:14px;width:min(40vw,190px)}
+#ph{background:var(--acid)}
+#gg{background:var(--cy)}
+#me .g{width:min(26vw,120px)!important;height:10px!important}
+#cmb{position:absolute;right:18px;top:calc(104px + env(safe-area-inset-top));text-align:right;transform:rotate(-6deg);font:44px/1 var(--disp);--sw:9px;color:var(--acid);opacity:0;transition:opacity .25s}
+#cmb small{display:block;font:17px/1.2 var(--disp);color:#fff}
+#calls{position:absolute;left:0;right:0;top:25%;text-align:center}
+.call{position:absolute;left:0;right:0;font:clamp(40px,12vw,92px)/1 var(--disp);--sw:14px;color:var(--col,var(--acid));animation:pop .9s both}
+.call small{display:block;font-size:.34em;line-height:1.6;color:#fff}
+#boss,#me,#cmb,#pad>*{transition:opacity .15s}.cine #boss,.cine #me,.cine #cmb,.cine #pad>*,.cine #top{opacity:0!important}
+#calls{transition:none}.kime #calls{top:0;bottom:0}
+#calls .fin{top:20%;white-space:nowrap;font-size:clamp(42px,13.8vw,150px);--sw:20px;animation:fin 1.6s both}
+#calls .fin small{display:block;width:max-content;margin:.45em 7% 0 auto;padding:.05em .7em;background:var(--ink);-webkit-text-stroke:0;font-size:.3em;line-height:1.7}
+@keyframes fin{0%{transform:rotate(-8deg) scale(2.6);opacity:0}6%{opacity:1}9%{transform:rotate(-8deg) scale(.93)}13%,100%{transform:rotate(-8deg) scale(1);opacity:1}}
+#frame{position:fixed;inset:0;z-index:1;pointer-events:none;visibility:hidden}
+.kime #frame{visibility:visible;animation:flash .16s both;box-shadow:inset 0 0 0 calc(12px + env(safe-area-inset-top)*.15) #fff,inset 0 0 0 calc(18px + env(safe-area-inset-top)*.15) var(--ink)}
+@keyframes flash{0%{background:#fff}100%{background:#fff0}}
+@keyframes pop{0%{transform:rotate(-7deg) scale(2.2);opacity:0}14%{transform:rotate(-7deg) scale(.94);opacity:1}24%{transform:rotate(-7deg) scale(1)}80%{transform:rotate(-7deg) scale(1.03);opacity:1}100%{transform:rotate(-7deg) translateY(-24px) scale(1.05);opacity:0}}
+#teach{position:absolute;left:0;right:0;top:27%;text-align:center;font:clamp(30px,8.4vw,58px)/1.15 var(--disp);--sw:10px;color:#fff}
+#teach b{color:var(--acid);font-weight:400}
+#top{position:fixed;z-index:4;right:calc(10px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));display:flex;gap:6px}
+#top button{width:44px;height:44px;background:var(--ink);transform:skewX(-10deg);display:grid;place-items:center}
+#top svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+#pad{position:fixed;inset:0;z-index:2}
+#stick{position:absolute;width:116px;height:116px;margin:-58px;border-radius:50%;border:4px solid #ffffff70;background:#0a0d1455;left:92px;bottom:calc(64px + env(safe-area-inset-bottom));pointer-events:none}
+#stick i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#fff}
+.btn{position:absolute;border-radius:50%;display:grid;place-items:center;font:17px/1 var(--disp);color:var(--ink);border:4px solid var(--ink)}
+.btn.on{transform:scale(.9);filter:brightness(1.25)}
+#bA{width:92px;height:92px;right:calc(18px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));background:var(--hot);color:#fff;font-size:21px}
+#bD{width:78px;height:78px;right:calc(118px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));background:var(--acid);font-size:19px}
+#bJ{width:64px;height:64px;right:calc(28px + env(safe-area-inset-right));bottom:calc(134px + env(safe-area-inset-bottom));background:#fff;font-size:13px}
+#bS{width:68px;height:68px;right:calc(104px + env(safe-area-inset-right));bottom:calc(112px + env(safe-area-inset-bottom));background:var(--cy);opacity:.38}
+#bS.rdy{opacity:1;animation:rdy .5s infinite alternate}
+@keyframes rdy{to{transform:scale(1.12) rotate(-6deg)}}
+.hot #bD{animation:rdy .22s infinite alternate}
+#keys{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:14px;color:#fff;--sw:4px}
+@media(hover:hover) and (pointer:fine){#stick,.btn{display:none}}
+@media(hover:none),(pointer:coarse){#keys{display:none}}
+</style>
+<div id="hud" hidden>
+  <div id="boss"><div id="bn" class="ol"></div><div class="bar"><i class="lag" id="bl"></i><i id="bh"></i></div></div>
+  <div id="me"><div class="bar" aria-label="体力"><i class="lag" id="pl"></i><i id="ph"></i></div><div class="bar g" aria-label="必殺ゲージ"><i id="gg"></i></div></div>
+  <div id="cmb" class="ol"></div>
+  <div id="calls"></div>
+  <div id="teach" class="ol" hidden>いま、<b>回避</b>！</div>
+</div>
+<div id="frame"></div>
+<div id="pad" hidden>
+  <div id="stick"><i></i></div>
+  <button class="btn" id="bS" data-k="special">必殺</button>
+  <button class="btn" id="bJ" data-k="jump">ジャンプ</button>
+  <button class="btn" id="bD" data-k="dodge">回避</button>
+  <button class="btn" id="bA" data-k="attack">攻撃</button>
+  <div id="keys" class="ol">移動 A・D　ジャンプ Space　攻撃 J　回避 K　必殺 L</div>
+</div>
+<div id="top" hidden>
+  <button id="mute" aria-label="音の切り替え"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="mw" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/></svg></button>
+  <button id="pause" aria-label="一時停止"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+</div>
+
+<style>
+.scr{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(24px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom))}
+#title{justify-content:space-between}
+#logo{margin:4vh 0 0;font:400 clamp(96px,min(31vw,19vh),190px)/.92 var(--disp);--sw:22px;color:var(--acid);transform:rotate(-7deg) skewX(-6deg);filter:drop-shadow(9px 9px 0 var(--hot))}
+#logo span{display:inline-block}
+#logo span:nth-child(odd){transform:translateY(-.07em) rotate(-4deg)}
+#logo span:nth-child(even){transform:translateY(.06em) rotate(5deg)}
+.lead{margin:26px 0 0;font-size:min(17px,4.5vw);--sw:5px}
+.go{min-height:64px;padding:0 40px;font:26px/1 var(--disp);background:var(--acid);color:var(--ink);transform:skewX(-10deg);border:5px solid var(--ink)}
+.go:active{background:#fff}
+.lv{display:flex;gap:8px;justify-content:center;margin:0 0 16px}
+.lv button{min-height:46px;padding:0 13px;white-space:nowrap;background:var(--ink);transform:skewX(-10deg);font-size:15px}
+.lv button[aria-pressed=true]{background:#fff;color:var(--ink)}
+#best{margin:14px 0 0;min-height:22px;--sw:5px}
+#panel{justify-content:center;background:#0a0d14d9}
+#panel h2{margin:0;font:400 clamp(42px,12vw,84px)/1.05 var(--disp);color:var(--acid);transform:rotate(-4deg)}
+#panel p{margin:18px 0 0;max-width:26em;font-size:16px}
+#stats{display:grid;grid-template-columns:auto auto;gap:4px 22px;margin:22px 0 0;font-size:17px;text-align:left}
+#stats b{font:22px/1.4 var(--disp);text-align:right}
+#rank{font:140px/1 var(--disp);color:var(--hot);transform:rotate(-8deg);margin-top:10px}
+#acts{display:flex;flex-direction:column;gap:12px;margin-top:28px}
+.sub{min-height:48px;padding:0 24px;background:var(--ink);border:3px solid #fff;transform:skewX(-10deg)}
+#wipe{position:fixed;inset:-10% -30%;z-index:5;pointer-events:none;background:var(--acid);transform:translateX(-130%) skewX(-14deg)}
+#wipe.in{transition:transform .34s cubic-bezier(.6,0,.9,.5);transform:translateX(0) skewX(-14deg)}
+#wipe.out{transition:transform .4s cubic-bezier(.1,.5,.4,1);transform:translateX(130%) skewX(-14deg)}
+#load{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:var(--ink);font:24px/1.6 var(--disp);color:var(--acid);text-align:center;padding:24px}
+@media(max-height:480px){#logo{margin-top:0;font-size:84px}#logo br{display:none}.lead{margin-top:26px}#best{margin-top:4px}.lv{margin-bottom:8px}.go{min-height:52px}#calls,#teach{top:20%}#calls .fin{left:47%;right:4%;top:14%;font-size:min(20vh,8vw)}#rank{font-size:70px}#panel h2{font-size:40px}#stats{margin-top:8px}#acts{flex-direction:row;margin-top:14px}}
+@media(prefers-reduced-motion:reduce){.call{animation-name:fade}@keyframes fade{0%,100%{opacity:0}15%,80%{opacity:1}}#bS.rdy,.hot #bD{animation:none}}
+</style>
+<div id="title" class="scr" hidden>
+  <div>
+    <h1 id="logo" class="ol" aria-label="ヨルヌリ"><span>ヨ</span><span>ル</span><br><span>ヌ</span><span>リ</span></h1>
+    <p class="lead ol">ギリギリで避けろ。時が止まる。<br>色を奪った3体から、夜を塗りかえせ。</p>
+  </div>
+  <div>
+    <div class="lv" id="lv" role="group" aria-label="難しさ"><button data-l="0">やさしい</button><button data-l="1">ふつう</button><button data-l="2">むずかしい</button></div>
+    <button class="go" id="start">塗りにいく</button>
+    <p id="best" class="ol"></p>
+  </div>
+</div>
+<div id="panel" class="scr" hidden><h2 id="pt"></h2><div id="rank" hidden></div><p id="pp"></p><div id="stats"></div><div id="acts"></div></div>
+<div id="wipe"></div>
+<div id="load">夜を準備中…</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="world.js"></script>
+<script src="actors.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
